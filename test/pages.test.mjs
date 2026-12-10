@@ -1752,10 +1752,13 @@ describe("public entity graph phases B–D + E audit", () => {
     assert.doesNotMatch(who.split('class="site-footer"')[1] || "", /1 Chronicles 15:20/);
     const film = await fetchPath("/");
     const filmBody = await film.text();
-    assert.ok(filmBody.includes('class="site-footer"'));
-    assert.ok(filmBody.includes(ECOSYSTEM_TITLE));
-    assert.ok(filmBody.includes('href="/aziel"'));
-    assert.ok(filmBody.includes(">/aziel<"));
+    const filmVisible = filmBody.split("<body>")[1] || "";
+    assert.ok(!filmVisible.includes('class="site-footer"'));
+    assert.ok(!filmVisible.includes(ECOSYSTEM_TITLE));
+    assert.ok(!filmVisible.includes('class="colophon"'));
+    assert.ok(!filmVisible.includes("<footer"));
+    assert.ok(filmVisible.includes('class="enter" href="/aziel">Enter</a>'));
+    assert.ok(!filmVisible.includes(">/aziel<"));
     assert.ok(!filmBody.includes("<main"));
     assert.ok(!filmBody.includes('aria-label="Spine"'));
     assert.ok(!filmBody.includes('class="brandrow"'));
@@ -4356,6 +4359,51 @@ describe("film entry", () => {
     const aboutBody = await about.text();
     assert.ok(!aboutBody.includes('class="theater"'));
     assert.ok(aboutBody.includes('<h1 id="aziel">Aziel Eliab</h1>'));
+  });
+
+  it("keeps the film gate on / and the ecosystem footer on the other pages", async () => {
+    const res = await fetchPath("/");
+    assert.equal(res.status, 200);
+    assert.equal(
+      res.headers.get("link"),
+      "<" + CANON_ORIGIN + '/rss.xml>; rel="alternate"; type="application/rss+xml"',
+    );
+    const html = await res.text();
+    const head = html.split("<body>")[0];
+    const body = html.split("<body>")[1] || "";
+    assert.ok(body.includes('class="theater"'));
+    assert.ok(body.includes('<source src="/film/aziel-runtime.mp4?v=2" type="video/mp4">'));
+    assert.ok(body.includes('poster="/film/poster.jpg"'));
+    assert.ok(body.includes('src="/film/poster.jpg"'));
+    assert.ok(body.includes('class="enter" href="/aziel">Enter</a>'));
+    assert.ok(body.includes('id="stat-views"'));
+    assert.ok(body.includes('id="Nodes"'));
+    assert.doesNotMatch(body, /class="colophon"|class="site-footer"|class="ecosystem"|<footer|ecosystem-title/);
+    assert.ok(!body.includes(ECOSYSTEM_TITLE));
+    assert.ok(!body.includes("Knowing is collection."));
+    assert.ok(!body.includes('aria-label="Film doors"'));
+    assert.ok(head.includes('rel="canonical" href="' + CANON_ORIGIN + '/"'));
+    assert.ok(head.includes('property="og:title"'));
+    assert.ok(head.includes('"@id":"https://www.azieleliab.com/#aziel"'));
+    assert.ok(head.includes('"sameAs"'));
+    assert.ok(
+      head.includes(
+        '<link rel="alternate" type="application/rss+xml" href="' + CANON_ORIGIN + '/rss.xml"',
+      ),
+    );
+    for (const path of ["/who", "/comics", "/software", "/donate?v=png"]) {
+      const page = await fetchPath(path);
+      assert.equal(page.status, 200, path);
+      const pageHtml = await page.text();
+      const footer = pageHtml.match(/<footer>[\s\S]*?<\/footer>/);
+      assert.ok(footer, path);
+      assert.ok(footer[0].includes('class="site-footer"'), path);
+      assert.ok(footer[0].includes('class="ecosystem"'), path);
+      assert.ok(footer[0].includes(ECOSYSTEM_TITLE), path);
+      for (const link of ECOSYSTEM_LINKS) {
+        assert.ok(footer[0].includes('href="' + link.href + '"'), path + " " + link.label);
+      }
+    }
   });
 
   it("serves the film file, poster, and a byte range from this origin", async () => {
