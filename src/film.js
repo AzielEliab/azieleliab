@@ -4,10 +4,9 @@
  * Enter navigates to the hub at /aziel. The hub is not mounted under this page.
  * Author: Aziel Eliab.
  */
-import { AUTHOR, AZIEL_PATH, CANON_ORIGIN, COMICS, DESCRIPTION, FURNACE_AZIEL, FURNACE_HOME, GODLOCK, HASH_REDIRECTS, HEDIDNTJUMP, LIBRARY, LIBRARY_RUNTIME, RUNTIME, RUNTIME_VERSION, UNSEAL } from "./copy.js";
+import { AUTHOR, AZIEL_PATH, CANON_ORIGIN, COMICS, DESCRIPTION, HASH_REDIRECTS, RUNTIME_VERSION } from "./copy.js";
 import { personJsonLdScript } from "./identity.js";
 import { DOWNLOADS_REASON, DUAL_NODES_TITLE } from "./mesh.js";
-import { siteFooterHtml } from "./page.js";
 import { discoveryAlternateLinkTags, ROBOTS_INDEX } from "./seo.js";
 
 export const FILM_MP4_PATH = "/film/aziel-runtime.mp4";
@@ -209,28 +208,6 @@ export function filmGateHtml(stats) {
       </div>
     </div>
   </div></div>
-  <div class="colophon">
-    <p class="thesis">Knowing is collection. Understanding is subtraction. Take the man away and see whether anything is still true.</p>
-    <p class="thesis soft">A self is a weather system. It passes. Work is what does not require the weather to continue.</p>
-    <dl class="facts">
-      <div><dt>Runtime</dt><dd>Node-meshed. FragGate is the single door — discover, route, refuse.</dd></div>
-      <div><dt>Kept</dt><dd>Provenance. Chain of custody. Receipts. Explicit refusal.</dd></div>
-      <div><dt>Law</dt><dd>The public identity is the work. Receipt-first. Local-first.</dd></div>
-    </dl>
-    <nav class="doors" aria-label="Film doors">
-      <a href="${AZIEL_PATH}">www.azieleliab.com</a>
-      <a href="${LIBRARY}/" target="_blank" rel="noreferrer">azielcorpuslibrary.net</a>
-      <a href="${GODLOCK}/" target="_blank" rel="noreferrer">godlock.uk</a>
-      <a href="${HEDIDNTJUMP}/" target="_blank" rel="noreferrer">hedidntjump.com</a>
-      <a href="${LIBRARY_RUNTIME}" target="_blank" rel="noreferrer">runtime</a>
-      <a href="${RUNTIME}/" target="_blank" rel="noreferrer">Softwares</a>
-      <a href="${FURNACE_HOME}" target="_blank" rel="noreferrer">furnaceisntfree.com</a>
-      <a href="${FURNACE_AZIEL}" target="_blank" rel="noreferrer">furnace aziel</a>
-      <a href="${UNSEAL}" target="_blank" rel="noreferrer">timetounsealthebook.net</a>
-    </nav>
-    <p class="close-line">If the work holds, the name was only a handle on the door.</p>
-    <p class="download"><a href="${FILM_SRC}" download="aziel-runtime.mp4">Download the film</a></p>
-  </div>
 </section>
 <script>(function(){var v=document.querySelector(".theater video.film");if(!v)return;v.addEventListener("play",function(){var s=v.closest(".stage");if(s)s.classList.add("is-playing");});})();</script>
 ${FILM_COUNTS_SCRIPT}`;
@@ -266,28 +243,7 @@ export const THEATER_CSS = `
 .theater .stage.is-playing .gate-still,.theater .stage.is-playing .gate-veil{display:none}
 .theater .stage.is-playing .gate{inset:auto 0 2.75rem 0;background:linear-gradient(#0000,#07090fcc)}
 .theater .film-fallback{color:#f3ead8;padding:1rem}
-.theater .colophon{width:min(820px,100% - 2.2rem);margin:1.6rem auto 3.2rem;position:relative;z-index:2}
-.theater .thesis{color:#f0e6d2;margin:0 0 .85rem;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:clamp(1.35rem,2.5vw,1.85rem);line-height:1.25}
-.theater .thesis.soft{color:#e6d4b5c7;margin-bottom:1.6rem;font-style:italic}
-.theater .facts{border-top:1px solid #e6d4b538;grid-template-columns:1fr;gap:.9rem;margin:0 0 1.5rem;padding-top:1.1rem;display:grid}
-.theater .facts dt{letter-spacing:.22em;text-transform:uppercase;color:#b0f0c4;margin-bottom:.35rem;font-size:.64rem;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.theater .facts dd{color:#e6d4b5d1;margin:0;font-size:.78rem;line-height:1.45}
-.theater .doors{flex-wrap:wrap;gap:.7rem 1.2rem;display:flex;list-style:none;margin:0;padding:0}
-.theater .doors a{color:#e6d4b5;letter-spacing:.04em;border-bottom:1px solid #e6d4b566;padding-bottom:.12rem;font-size:.75rem;text-decoration:none}
-.theater .doors a:hover{color:#b0f0c4;border-color:#b0f0c4}
-.theater .close-line{color:#e6d4b59e;margin:1.6rem 0 0;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:1.15rem;font-style:italic}
-.theater .download{margin:1.4rem 0 0}
-.theater .download a{color:#b0f0c4;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #b0f0c473;padding-bottom:.12rem;font-size:.72rem;text-decoration:none}
-.theater .download a:hover{color:#e6d4b5;border-color:#e6d4b5}
-.site-footer{width:min(820px,calc(100% - 2.2rem));margin:0 auto 2.8rem;position:relative;z-index:2;color:#e6d4b5c7;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.75rem;line-height:1.5}
-.site-footer a{color:#e6d4b5}
-.site-footer .ecosystem{margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid #e6d4b538}
-.site-footer .ecosystem-title{letter-spacing:.16em;text-transform:uppercase;color:#b0f0c4;font-size:.64rem;margin:0 0 8px}
-.site-footer .ecosystem ul{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:0;padding:0}
-.site-footer .ecosystem li{margin:0}
-.site-footer p{margin:.55rem 0 0}
 html,body{margin:0;background:#07090f}
-@media (width>=740px){.theater .facts{grid-template-columns:1fr 1fr 1fr;gap:1.25rem}}
 @media (width<=720px){
   .theater .mast{letter-spacing:.14em;gap:.7rem;padding:.85rem .9rem .15rem;font-size:.62rem}
   .theater .stage{aspect-ratio:auto;box-shadow:none;background:transparent}
@@ -316,7 +272,7 @@ function theaterHashScript() {
   );
 }
 
-/** Sole document for GET /. Film theater plus the shared ecosystem footer. No hub spine or Softwares grid. */
+/** Sole document for GET /. Film gate only. No colophon, ecosystem footer, hub spine, or Softwares grid. */
 export function filmTheaterHtml(stats) {
   const canonical = CANON_ORIGIN + "/";
   const image = CANON_ORIGIN + FILM_OG_PATH;
@@ -349,7 +305,6 @@ ${personJsonLdScript()}
 </head>
 <body>
 ${filmGateHtml(stats)}
-${siteFooterHtml()}
 </body>
 </html>`;
 }
