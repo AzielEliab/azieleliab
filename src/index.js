@@ -1,4 +1,5 @@
 /** azieleliab.com landing Worker. Author: Aziel Eliab. */
+import { LLMS_WHO_TXT } from "./llmsWhoText.js";
 import { aboutAliasPath, APEX_HOST, AUTHOR, CANON_ORIGIN, COMICS_PATH, DESCRIPTION, isMissionPath, tabPage, WWW_HOST } from "./copy.js";
 import {
   DONATE_CACHE_BUST,
@@ -566,6 +567,7 @@ export async function handleRequest(request, env = {}, ctx) {
     res = text(INDEXNOW_KEY + "\n", "text/plain", { cache: SEO_CACHE });
   } else if (path === "/robots.txt") res = text(robotsTxt(), "text/plain", { cache: SEO_CACHE });
   else if (path === "/llms.txt") res = text(llmsTxt(doors, survival, surfaceSot), "text/plain", { cache: SEO_CACHE });
+  else if (path === "/llms-who.txt") res = text(LLMS_WHO_TXT, "text/plain", { cache: SEO_CACHE });
   else if (path === "/works.json") {
     res = text(prettyJson(worksDoc()), "application/json", { cache: SEO_CACHE, cors: true });
   } else if (path === "/person.jsonld" || path === "/identity.jsonld" || path === "/.well-known/person.jsonld") {

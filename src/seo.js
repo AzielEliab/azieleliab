@@ -1,3 +1,4 @@
+import { LLMS_IDENTITY_BLOCK } from "./llmsText.js";
 /** Crawl surfaces for azieleliab.com. Author: Aziel Eliab. */
 import {
   AUTHOR,
@@ -1259,6 +1260,8 @@ export function llmsTxt(software = SOFTWARE, survival = null, sot = null) {
     "# Aziel Eliab",
     "",
     DESCRIPTION,
+    "",
+    LLMS_IDENTITY_BLOCK,
     "",
     "Author: " + AUTHOR,
     "Also known as: " + AUTHOR_AKA_LIST.join(" | ") + " (alternateName only)",
