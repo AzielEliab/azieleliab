@@ -8,7 +8,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "check": "wrangler deploy --dry-run",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --import ./test/register-text.mjs --test test/*.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.37.0"

@@ -61,7 +61,7 @@ export function cacheBackend(env) {
 }
 
 /** Bump to invalidate Cache API snapshots after SEO/history scrubs. */
-export const PUBLIC_CACHE_EPOCH = "v20260920-honesty";
+export const PUBLIC_CACHE_EPOCH = "v20261217-knowledge";
 
 export function cacheRequest(url) {
   const u = new URL(String(url), "https://www.azieleliab.com");
@@ -167,6 +167,14 @@ export function storePublicResponse(request, env, ctx, response) {
   if (!api || typeof api.put !== "function") return;
   if (request.method !== "GET") return;
   if (!response || response.status !== 200) return;
+  const type = String(response.headers.get("content-type") || "");
+  let cachePath = "";
+  try {
+    cachePath = new URL(request.url).pathname;
+  } catch {
+    cachePath = "";
+  }
+  if (cachePath === "/" && type.includes("text/markdown")) return;
   const control = String(response.headers.get("cache-control") || "");
   if (!control || /no-store|no-cache|private/i.test(control)) return;
   try {
