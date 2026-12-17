@@ -4366,8 +4366,15 @@ describe("film entry", () => {
     assert.equal(res.status, 200);
     assert.equal(
       res.headers.get("link"),
-      "<" + CANON_ORIGIN + '/rss.xml>; rel="alternate"; type="application/rss+xml"',
+      "<" +
+        CANON_ORIGIN +
+        '/rss.xml>; rel="alternate"; type="application/rss+xml", <' +
+        CANON_ORIGIN +
+        '/atom.xml>; rel="alternate"; type="application/atom+xml", <' +
+        CANON_ORIGIN +
+        '/feed.json>; rel="alternate"; type="application/feed+json"',
     );
+    assert.equal(res.headers.get("vary"), "Accept");
     const html = await res.text();
     const head = html.split("<body>")[0];
     const body = html.split("<body>")[1] || "";

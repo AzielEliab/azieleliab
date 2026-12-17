@@ -82,6 +82,22 @@ import {
   sitemapXml,
 } from "./seo.js";
 import { helpBody, isHelpPath } from "./help.js";
+import { atomXml, ATOM_PATH, feedJson, FEED_JSON_PATH, feedLinkHeader } from "./feeds.js";
+import {
+  CITE_BIB_PATH,
+  CITE_CSL_PATH,
+  CITATION_CFF_PATH,
+  HEALTH_ALIAS_PATH,
+  HEALTH_PATH,
+  INDEX_MD_PATH,
+  TDMREP_PATH,
+  citeBib,
+  citeCsl,
+  citationCffText,
+  healthDoc,
+  prefersMarkdown,
+  tdmRepBody,
+} from "./knowledge.js";
 import { isRssAliasPath, RSS_HREF, RSS_PATH, rssXml } from "./rss.js";
 import { worksDoc } from "./works.js";
 import { handleSotOutlet, isSotOutletPath, loadSurfacePin } from "./sotOutlet.js";
@@ -118,15 +134,17 @@ const CORS = {
 };
 
 function text(body, type, extra) {
+  const headers = {
+    "content-type": type + "; charset=utf-8",
+    "cache-control": extra?.cache || "public, max-age=300",
+    "Content-Signal": CONTENT_SIGNAL,
+    ...SECURITY,
+    ...(extra?.cors ? CORS : {}),
+  };
+  if (extra?.vary) headers.Vary = extra.vary;
   return new Response(body, {
     status: 200,
-    headers: {
-      "content-type": type + "; charset=utf-8",
-      "cache-control": extra?.cache || "public, max-age=300",
-      "Content-Signal": CONTENT_SIGNAL,
-      ...SECURITY,
-      ...(extra?.cors ? CORS : {}),
-    },
+    headers,
   });
 }
 
@@ -137,7 +155,7 @@ function html(body, status = 200, cache) {
       "content-type": "text/html; charset=utf-8",
       "cache-control": status === 200 ? cache || HTML_CACHE : "public, max-age=60",
       "Content-Signal": CONTENT_SIGNAL,
-      link: "<" + RSS_HREF + '>; rel="alternate"; type="application/rss+xml"',
+      link: feedLinkHeader(),
       ...SECURITY,
     },
   });
@@ -385,18 +403,31 @@ export async function handleRequest(request, env = {}, ctx) {
     "/graph.jsonld",
     "/.well-known/aziel.json",
     "/.well-known/person.jsonld",
+    HEALTH_PATH,
+    HEALTH_ALIAS_PATH,
     REEXPAND_PATH,
     VERIFY_PATH,
   ]);
+  if (request.method === "OPTIONS" && path === "/") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        Allow: "GET, HEAD, OPTIONS",
+        "Content-Signal": CONTENT_SIGNAL,
+        ...SECURITY,
+      },
+    });
+  }
   if (request.method === "OPTIONS" && jsonGet.has(path)) {
     return new Response(null, { status: 204, headers: { ...SECURITY, ...CORS } });
   }
 
   const allowWrite = path === "/v1/view" || isHeartbeatPath(path);
   if (request.method !== "GET" && request.method !== "HEAD" && !(allowWrite && request.method === "POST")) {
+    const allow = path === "/" ? "GET, HEAD, OPTIONS" : allowWrite ? "GET, HEAD, POST, OPTIONS" : "GET, HEAD";
     return new Response("Method Not Allowed", {
       status: 405,
-      headers: { allow: allowWrite ? "GET, HEAD, POST, OPTIONS" : "GET, HEAD", ...SECURITY },
+      headers: { allow, ...SECURITY },
     });
   }
 
@@ -442,7 +473,12 @@ export async function handleRequest(request, env = {}, ctx) {
     return Response.redirect(donateCacheBustLocation(url), 302);
   }
 
-  if (PAGE_CACHE_PATHS.has(path)) {
+  const homeMarkdown =
+    path === "/" &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    prefersMarkdown(request.headers.get("accept"));
+
+  if (PAGE_CACHE_PATHS.has(path) && !homeMarkdown) {
     const hit = await matchPublicResponse(request, env);
     if (hit) {
       if (path === "/") await noteViews(request, env, ctx);
@@ -472,9 +508,13 @@ export async function handleRequest(request, env = {}, ctx) {
   const needsLive =
     hubLike ||
     path === "/llms.txt" ||
+    path === INDEX_MD_PATH ||
+    homeMarkdown ||
     path === "/ai.txt" ||
     path === AI_WELL_KNOWN_PATH ||
     path === "/cite.json" ||
+    path === CITE_BIB_PATH ||
+    path === CITE_CSL_PATH ||
     path === "/sitemap.xml" ||
     path === "/v1/software" ||
     path === "/graph.jsonld" ||
@@ -497,14 +537,18 @@ export async function handleRequest(request, env = {}, ctx) {
     path === MESH_NODES_PATH ||
     isCountPath(path) ||
     isHeartbeatPath(path) ||
-    path === "/" ||
+    (path === "/" && !homeMarkdown) ||
     path === "/v1/stats" ||
     path === "/v1/view";
   const needsSurvival =
     path === "/llms.txt" ||
+    path === INDEX_MD_PATH ||
+    homeMarkdown ||
     path === "/ai.txt" ||
     path === AI_WELL_KNOWN_PATH ||
     path === "/cite.json" ||
+    path === CITE_BIB_PATH ||
+    path === CITE_CSL_PATH ||
     path === "/who-is" ||
     path === "/who-is-aziel-eliab.txt" ||
     path === SURVIVAL_PATH ||
@@ -516,7 +560,7 @@ export async function handleRequest(request, env = {}, ctx) {
     needsLive ? loadSurfacePin(env) : Promise.resolve(null),
   ]);
   const doors = live && live.software;
-  const htmlPresence = pageViewerPath && request.method === "GET";
+  const htmlPresence = pageViewerPath && request.method === "GET" && !homeMarkdown;
   const meshDocLive = meshDoc
     ? await meshWithPresence(meshDoc, env, request, htmlPresence, ctx)
     : htmlPresence
@@ -525,9 +569,12 @@ export async function handleRequest(request, env = {}, ctx) {
   const mesh = meshDocLive ? overlaySitePresence(meshSnapshot(meshDocLive.origin), meshDocLive.site_live_nodes) : null;
 
   let res;
-  if (path === "/") {
+  if (path === "/" && homeMarkdown) {
+    res = text(llmsTxt(doors, survival, surfaceSot), "text/markdown", { cache: SEO_CACHE, vary: "Accept" });
+  } else if (path === "/") {
     await noteViews(request, env, ctx);
     res = html(filmTheaterHtml(landingStatsBody(meshDocLive, await readViews(env))));
+    res.headers.set("Vary", "Accept");
   } else if (aboutPath) {
     res = html(
       pageHtml(await readViews(env), doors, meshDocLive, live && live.version, {
@@ -594,10 +641,37 @@ export async function handleRequest(request, env = {}, ctx) {
     });
   } else if (path === "/cite.json") {
     res = text(JSON.stringify(citeDoc(doors, live && live.version, survival, surfaceSot), null, 1) + "\n", "application/json", { cache: SEO_CACHE });
+  } else if (path === CITE_BIB_PATH) {
+    res = text(citeBib(citeDoc(doors, live && live.version, survival, surfaceSot)), "application/x-bibtex", { cache: SEO_CACHE });
+  } else if (path === CITE_CSL_PATH) {
+    res = text(citeCsl(citeDoc(doors, live && live.version, survival, surfaceSot)), "application/vnd.citationstyles.csl+json", {
+      cache: SEO_CACHE,
+    });
+  } else if (path === CITATION_CFF_PATH) {
+    res = text(citationCffText(), "text/yaml", { cache: SEO_CACHE });
+  } else if (path === INDEX_MD_PATH) {
+    res = text(llmsTxt(doors, survival, surfaceSot), "text/markdown", { cache: SEO_CACHE });
   } else if (path === "/sitemap.xml") {
     res = text(sitemapXml(new Date(), doors), "application/xml", { cache: SEO_CACHE });
   } else if (path === RSS_PATH) {
     res = text(rssXml(), "application/rss+xml", { cache: SEO_CACHE });
+  } else if (path === ATOM_PATH) {
+    res = text(atomXml(), "application/atom+xml", { cache: SEO_CACHE });
+  } else if (path === FEED_JSON_PATH) {
+    res = text(JSON.stringify(feedJson(), null, 1) + "\n", "application/feed+json", { cache: SEO_CACHE, cors: true });
+  } else if (path === TDMREP_PATH) {
+    res = new Response(tdmRepBody(), {
+      status: 200,
+      headers: {
+        "content-type": "application/tdmrep+json",
+        "cache-control": SEO_CACHE,
+        "Content-Signal": CONTENT_SIGNAL,
+        ...SECURITY,
+        ...CORS,
+      },
+    });
+  } else if (path === HEALTH_PATH || path === HEALTH_ALIAS_PATH) {
+    res = json(healthDoc(), SEO_CACHE);
   } else if (path === "/v1/software") {
     res = json(softwareIndexBody(live, mesh), CATALOG_HTTP_CACHE);
   } else if (path === MESH_PATH) {

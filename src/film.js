@@ -7,6 +7,7 @@
 import { AUTHOR, AZIEL_PATH, CANON_ORIGIN, COMICS, DESCRIPTION, HASH_REDIRECTS, RUNTIME_VERSION } from "./copy.js";
 import { personJsonLdScript } from "./identity.js";
 import { DOWNLOADS_REASON, DUAL_NODES_TITLE } from "./mesh.js";
+import { citationMetaTags } from "./knowledge.js";
 import { discoveryAlternateLinkTags, ROBOTS_INDEX } from "./seo.js";
 
 export const FILM_MP4_PATH = "/film/aziel-runtime.mp4";
@@ -285,6 +286,7 @@ ${theaterHashScript()}
 <title>${esc(AUTHOR)}</title>
 <meta name="description" content="${esc(DESCRIPTION)}">
 <meta name="author" content="${esc(AUTHOR)}">
+${citationMetaTags()}
 <meta name="robots" content="${esc(ROBOTS_INDEX)}">
 <link rel="canonical" href="${esc(canonical)}">
 ${discoveryAlternateLinkTags()}

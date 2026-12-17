@@ -64,6 +64,7 @@ import {
   WHO_IS_ANSWER,
   whoFaqPageNode,
 } from "./identity.js";
+import { citationMetaTags } from "./knowledge.js";
 import { discoveryAlternateLinkTags, jsonLd, ROBOTS_INDEX } from "./seo.js";
 import {
   CITE_DONT_MERGE,
@@ -551,7 +552,7 @@ function documentHead({ title, description, canonical, software, extraMeta = "",
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="${esc(AUTHOR)}">
-<meta name="citation_author" content="${esc(AUTHOR)}">
+${citationMetaTags()}
 <meta name="robots" content="${esc(ROBOTS_INDEX)}">
 <link rel="canonical" href="${esc(canonical)}">
 <link rel="alternate" hreflang="en" href="${esc(canonical)}">
@@ -1304,6 +1305,7 @@ export function whoHtml() {
 <title>${esc(WHO_TITLE)}</title>
 <meta name="description" content="${esc(WHO_DESCRIPTION)}">
 <link rel="canonical" href="${esc(WHO_HREF)}">
+${citationMetaTags()}
 <link rel="alternate" type="application/ld+json" href="/person.jsonld" title="person.jsonld">
 <link rel="alternate" type="text/plain" href="/who-is-aziel-eliab.txt" title="who-is">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">

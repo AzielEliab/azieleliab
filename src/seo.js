@@ -258,7 +258,29 @@ import {
   survivalLlmsBlock as banSurvivalLlmsBlock,
 } from "./survival.js";
 import { HELP_SITEMAP_HREFS } from "./help.js";
+import {
+  ATOM_HREF,
+  ATOM_PATH,
+  atomAlternateLink,
+  FEED_JSON_HREF,
+  FEED_JSON_PATH,
+  jsonFeedAlternateLink,
+} from "./feeds.js";
 import { RSS_HREF, RSS_PATH, rssAlternateLink } from "./rss.js";
+
+/** Archivers, academic bots, feed fetchers, and verified bots. Allow only. */
+export const KNOWLEDGE_ACCESS_AGENTS = [
+  "archive.org_bot",
+  "ia_archiver",
+  "SemanticScholarBot",
+  "OpenAlex",
+  "FeedFetcher-Google",
+  "Twitterbot",
+  "Slackbot",
+  "Discordbot",
+  "AhrefsBot",
+  "UptimeRobot",
+];
 
 export const AI_CRAWLER_AGENTS = [
   "GPTBot",
@@ -393,7 +415,14 @@ export function discoveryAlternateLinkTags() {
     ([type, href, title]) =>
       '<link rel="alternate" type="' + type + '" href="' + href + '" title="' + title + '">',
   )
-    .concat([rssAlternateLink()])
+    .concat([
+      rssAlternateLink(),
+      atomAlternateLink(),
+      jsonFeedAlternateLink(),
+      '<link rel="alternate" type="text/markdown" href="' +
+        CANON_ORIGIN +
+        '/index.md" title="index.md">',
+    ])
     .join("\n");
 }
 
@@ -430,6 +459,15 @@ export const INDEXNOW_PING_URLS = [
   CANON_ORIGIN + "/receipts",
   CANON_ORIGIN + "/comics",
   RSS_HREF,
+  ATOM_HREF,
+  FEED_JSON_HREF,
+  CANON_ORIGIN + "/CITATION.cff",
+  CANON_ORIGIN + "/cite.bib",
+  CANON_ORIGIN + "/cite.csl.json",
+  CANON_ORIGIN + "/index.md",
+  CANON_ORIGIN + "/.well-known/tdmrep.json",
+  CANON_ORIGIN + "/v1/health",
+  CANON_ORIGIN + "/health",
   DONATE_HREF,
   CANON_ORIGIN + "/ingest",
   CANON_ORIGIN + "/verify",
@@ -523,6 +561,15 @@ const PUBLIC_ALLOW = [
   "/sitemap.xml",
   RSS_PATH,
   "/feed.xml",
+  ATOM_PATH,
+  FEED_JSON_PATH,
+  "/CITATION.cff",
+  "/cite.bib",
+  "/cite.csl.json",
+  "/index.md",
+  "/.well-known/tdmrep.json",
+  "/v1/health",
+  "/health",
   "/robots.txt",
   "/v1/stats",
   "/v1/view",
@@ -582,9 +629,11 @@ export function robotsTxt() {
     PUBLIC_ALLOW.map((p) => "Allow: " + p),
   );
   const bots = AI_CRAWLER_AGENTS.flatMap((agent) => ["", "User-agent: " + agent, "Allow: /"]);
+  const knowledge = KNOWLEDGE_ACCESS_AGENTS.flatMap((agent) => ["", "User-agent: " + agent, "Allow: /"]);
   return searchAssociationRobotLines()
     .concat(star)
     .concat(bots)
+    .concat(knowledge)
     .concat(["", "Sitemap: " + CANON_ORIGIN + "/sitemap.xml", ""])
     .join("\n");
 }
@@ -616,6 +665,15 @@ const SITEMAP_RANK = {
   [RECEIPTS_HREF]: { changefreq: "weekly", priority: "0.7" },
   [COMICS_HREF]: { changefreq: "weekly", priority: "0.7" },
   [RSS_HREF]: { changefreq: "daily", priority: "0.5" },
+  [ATOM_HREF]: { changefreq: "daily", priority: "0.5" },
+  [FEED_JSON_HREF]: { changefreq: "daily", priority: "0.5" },
+  [CANON_ORIGIN + "/CITATION.cff"]: { changefreq: "weekly", priority: "0.5" },
+  [CANON_ORIGIN + "/cite.bib"]: { changefreq: "weekly", priority: "0.5" },
+  [CANON_ORIGIN + "/cite.csl.json"]: { changefreq: "weekly", priority: "0.5" },
+  [CANON_ORIGIN + "/index.md"]: { changefreq: "daily", priority: "0.6" },
+  [CANON_ORIGIN + "/.well-known/tdmrep.json"]: { changefreq: "weekly", priority: "0.4" },
+  [CANON_ORIGIN + "/v1/health"]: { changefreq: "daily", priority: "0.4" },
+  [CANON_ORIGIN + "/health"]: { changefreq: "daily", priority: "0.4" },
   [INGEST_HREF]: { changefreq: "weekly", priority: "0.7" },
   [INGEST_BYTES_HREF]: { changefreq: "weekly", priority: "0.6" },
   [VERIFY_HREF]: { changefreq: "weekly", priority: "0.6" },
@@ -725,6 +783,15 @@ export function sitemapXml(now = new Date(), software = SOFTWARE) {
     CANON_ORIGIN + "/robots.txt",
     CANON_ORIGIN + "/sitemap.xml",
     RSS_HREF,
+    ATOM_HREF,
+    FEED_JSON_HREF,
+    CANON_ORIGIN + "/CITATION.cff",
+    CANON_ORIGIN + "/cite.bib",
+    CANON_ORIGIN + "/cite.csl.json",
+    CANON_ORIGIN + "/index.md",
+    CANON_ORIGIN + "/.well-known/tdmrep.json",
+    CANON_ORIGIN + "/v1/health",
+    CANON_ORIGIN + "/health",
     CANON_ORIGIN + "/v1/stats",
     CANON_ORIGIN + "/v1/view",
     CANON_ORIGIN + "/v1/software",
@@ -959,6 +1026,15 @@ export function citeDoc(software = SOFTWARE, runtimeVersion = RUNTIME_VERSION, s
     hedidntjump_stats: HEDIDNTJUMP + "/api/stats",
     sitemap: CANON_ORIGIN + "/sitemap.xml",
     rss: RSS_HREF,
+    atom: ATOM_HREF,
+    feed_json: FEED_JSON_HREF,
+    citation_cff: CANON_ORIGIN + "/CITATION.cff",
+    cite_bib: CANON_ORIGIN + "/cite.bib",
+    cite_csl: CANON_ORIGIN + "/cite.csl.json",
+    index_md: CANON_ORIGIN + "/index.md",
+    tdmrep: CANON_ORIGIN + "/.well-known/tdmrep.json",
+    health: CANON_ORIGIN + "/v1/health",
+    health_alias: CANON_ORIGIN + "/health",
     robots: CANON_ORIGIN + "/robots.txt",
     twitter: X_URL,
     twitter_handle: X_HANDLE,
@@ -1454,6 +1530,15 @@ export function llmsTxt(software = SOFTWARE, survival = null, sot = null) {
     "- GET " + CANON_ORIGIN + "/robots.txt",
     "- GET " + CANON_ORIGIN + "/sitemap.xml",
     "- GET " + RSS_HREF + "  (RSS 2.0; human pages and the six Comics films; /feed.xml 301s here)",
+    "- GET " + ATOM_HREF + "  (Atom; same items as /rss.xml; updated is the identity-lock floor, not a per-item clock)",
+    "- GET " + FEED_JSON_HREF + "  (JSON Feed; same items as /rss.xml; no per-item dates)",
+    "- GET " + CANON_ORIGIN + "/CITATION.cff",
+    "- GET " + CANON_ORIGIN + "/cite.bib",
+    "- GET " + CANON_ORIGIN + "/cite.csl.json",
+    "- GET " + CANON_ORIGIN + "/index.md  (same bytes as /llms.txt; text/markdown)",
+    "- GET " + CANON_ORIGIN + "/.well-known/tdmrep.json  (tdm-reservation 0)",
+    "- GET " + CANON_ORIGIN + "/v1/health  (read-only hub health; /health alias; live stays false)",
+    "- GET " + CANON_ORIGIN + "/health",
     "- GET " + RUNTIME_LOCAL,
     "- GET " + RUNTIME_LOCAL + "/openapi.json",
     "- GET " + RUNTIME_LOCAL + "/v1/skill",
@@ -1565,6 +1650,15 @@ export function aiTxt(survival = null, software, sot = null) {
     "Allow: /sitemap.xml",
     "Allow: /rss.xml",
     "Allow: /feed.xml",
+    "Allow: /atom.xml",
+    "Allow: /feed.json",
+    "Allow: /CITATION.cff",
+    "Allow: /cite.bib",
+    "Allow: /cite.csl.json",
+    "Allow: /index.md",
+    "Allow: /.well-known/tdmrep.json",
+    "Allow: /v1/health",
+    "Allow: /health",
     "Allow: /v1/stats",
     "Allow: /v1/view",
     "Allow: /v1/software",
